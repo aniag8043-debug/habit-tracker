@@ -14,6 +14,23 @@
   var MIN_HABITS = 5, MAX_HABITS = 8, DEFAULT_HABITS = 6;
   var GOAL_MAX = 70, HABIT_MAX = 34, NOTE_MAX = 140, NOTE12_MAX = 220;
   var MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // Deterministic tick patterns for the "Fill example" button (7 days × 6 habits, and 12 weeks × 6 habits)
+  var SAMPLE_WEEK = [
+    [0, 1, 1, 1, 1, 1, 0],
+    [1, 0, 1, 1, 0, 1, 1],
+    [1, 1, 0, 1, 1, 0, 1],
+    [0, 1, 1, 0, 1, 1, 1],
+    [1, 1, 1, 1, 0, 0, 1],
+    [1, 0, 1, 1, 1, 0, 0]
+  ];
+  var SAMPLE_12 = [
+    [1, 1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0],
+    [0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0],
+    [1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0],
+    [0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0]
+  ];
 
   /* ============================================================
    *  i18n dictionary
@@ -619,6 +636,9 @@
       inp.placeholder = D.habitPh[i % D.habitPh.length];
       inp.setAttribute('aria-label', (state.lang === 'ko' ? '습관 ' : 'Habit ') + (i + 1));
     });
+    $$('#habitFields .habit-remove').forEach(function (btn, i) {
+      btn.setAttribute('aria-label', state.lang === 'ko' ? ('습관 ' + (i + 1) + ' 삭제') : ('Remove habit ' + (i + 1)));
+    });
   }
 
   function buildGoalFields() {
@@ -837,17 +857,23 @@
     state.habits = S.habits.map(function (name) { return { id: 'h' + (state.nextId++), name: name }; });
     state.checks = {};
     state.weekChecks = {};
-    var wd = weekDates().map(toISO);
+    var wdDates = weekDates();
+    var wd = wdDates.map(toISO);
     state.habits.forEach(function (h, hi) {
-      wd.forEach(function (iso, di) { if ((hi + di) % 3 !== 0) setDaily(h.id, iso, true); });
+      var pat = SAMPLE_WEEK[hi % SAMPLE_WEEK.length];
+      wd.forEach(function (iso, di) { if (pat[di]) setDaily(h.id, iso, true); });
     });
+    var wkSet = {};
+    wd.forEach(function (iso) { wkSet[iso] = true; });
     var md = monthDates().map(toISO);
     state.habits.forEach(function (h, hi) {
-      md.forEach(function (iso, di) { if ((di * 2 + hi) % 5 !== 0 && ((hi + di) % 3 !== 0)) setDaily(h.id, iso, true); });
+      var pat = SAMPLE_WEEK[hi % SAMPLE_WEEK.length];
+      md.forEach(function (iso, di) { if (!wkSet[iso] && pat[(di + hi) % 7]) setDaily(h.id, iso, true); });
     });
     var tw = twelveWeeks().map(toISO);
     state.habits.forEach(function (h, hi) {
-      tw.forEach(function (iso, wi) { if (wi < 3 && (hi + wi) % 2 === 0) setWeekly(h.id, iso, true); });
+      var pat = SAMPLE_12[hi % SAMPLE_12.length];
+      tw.forEach(function (iso, wi) { if (pat[wi]) setWeekly(h.id, iso, true); });
     });
     state.notes.week = S.noteWeek;
     state.notes.month = S.noteMonth;
