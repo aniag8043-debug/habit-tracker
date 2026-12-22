@@ -604,6 +604,12 @@
     syncTheme();
   }
 
+  function syncViewTabs() {
+    $$('#viewTabs .seg-tab').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-view') === state.view ? 'true' : 'false');
+    });
+  }
+
   function syncTheme() {
     document.documentElement.setAttribute('data-theme', state.theme);
     $$('#themeSwatches .theme-swatch').forEach(function (b) {
@@ -1002,6 +1008,7 @@
     applyI18n();
     buildGoalFields();
     buildHabitFields();
+    syncViewTabs();
     syncTheme();
     syncDateInputs();
     syncNotes();
@@ -1013,9 +1020,7 @@
         var v = b.getAttribute('data-view');
         if (VIEWS.indexOf(v) < 0 || v === state.view) return;
         state.view = v;
-        $$('#viewTabs .seg-tab').forEach(function (x) {
-          x.setAttribute('aria-pressed', x.getAttribute('data-view') === state.view ? 'true' : 'false');
-        });
+        syncViewTabs();
         renderSheet();
         save();
       });
