@@ -59,9 +59,21 @@ screenshots/                desktop + mobile + print QA captures (local only)
 - `naengsu-ht-02-tracker-v1` — language, theme, view, dates, goals, habits, checks, weekChecks, notes
 - Nothing is sent to a server. Clearing site data removes everything.
 
-## QA record (2026-12-22)
+## QA record (2026-12-22, KST)
 
-_Filled after deployment verification._
+- **Deployed from:** `aniag8043-debug/habit-tracker` (public, standalone repo — the root hub repo `aniag8043-debug.github.io` was never touched).
+  Commits: `40e93f4049` seed (README via Contents API) → `aa0ce44c30` first publish → `33e87f5ec8` Korean keep-all, compact theme swatches, calmer sample ticks, aria labels → `bbf5347f55` active view tab sync on reload (`app.js?v=3`) → `2aa0bb1959` Executive AI Prompt Bible card (`app.js?v=4`) → `66a76a9c8d` 12-week mobile header fix.
+- **GitHub Pages:** status `built`, HTTPS enforced, source `main` / root; `http://` → 301 → `https://`; live page, `app.js`, OG image and favicon all HTTP 200.
+- **Behaviour tested live (browser, 1920×945):** Fill example → week 29/42 (69%); view switch Week → Month (126/186 · 68%) → 12-Week (30/72 · 42%); theme buttons Sage / Navy / Rose / Charcoal recolour the sheet and the print; goal checkbox 0/3 → 1/3; `+ Add habit` up to 8/8 (button disabled at 8), remove back down (disabled at 5); month input → February shows 28 days and updates the title, `This month` returns; EN / 한 toggle switches all copy, placeholders, aria labels and date formats; localStorage state (language, theme, view, 7 habits, ticks, goal) survived a page reload; Reset asks for confirmation and clears everything.
+- **Exports:** `Export JSON` → `2027-habit-tracker-2026-12-22.json` (state + checks + weekChecks + notes) verified; `Export CSV` → `2027-habit-tracker-12week-2026-12-21.csv` with UTF-8 BOM, quoted headers, `1`/blank ticks and a Total column verified.
+- **Print / Save as PDF** (real `window.print()` → PDF in downloads): weekly KO, weekly EN, monthly KO and 12-week navy KO each produced exactly **1 page at 594.96 × 841.92 pt (A4 portrait)**; rendered previews inspected (`ht-print-*.png`).
+- **Layout checks:** no horizontal page overflow at 1920 or 390 px; on phones the month grid scrolls inside its own `.hscroll` container (client 301 / scroll 560 px); the 12-week header shows W1–W12 cleanly on phones (the tiny start-date row is kept for print).
+- **Link audit (DOM):** 35 links; 30 external `https://` (no non-HTTPS); 29 carry `utm_source=webtool2&utm_medium=organic` (only the YouTube channel link has no UTM, same as tool 01). External product links: Etsy planner & shop, Amazon ×2, Notion Korean Lite, Gumroad store + bundle/Second Brain/Minimalist Planner/Executive AI Prompt Bible + free starter kit, hub, prompt-builder, Substack, Velog, Pinterest, GitHub. **The paid Korean Notion product page id fragment appears 0 times** in live HTML/JS/README (enforced by the publish script). 12 same-origin resources loaded; no third-party requests.
+- **Mobile captures** used a temporary 390 px same-origin iframe wrapper injected into the live page for the screenshots, then removed and the page reloaded — no wrapper file was ever published.
+- **Screenshots (`screenshots/`, local only):**
+  - Desktop: `ht-desktop-top-ko.png` · `ht-desktop-top-en.png` · `ht-desktop-week-ko-filled.png` · `ht-desktop-week-ko-sheet-bottom.png` · `ht-desktop-month-ko-filled.png` · `ht-desktop-12week-ko-filled.png` · `ht-desktop-12week-ko-navy.png` · `ht-desktop-week-en-filled.png` · `ht-desktop-resources-ko.png` · `ht-desktop-resources-ko-2.png` · `ht-desktop-resources-ko-3.png` · `ht-desktop-footer-ko.png`
+  - Mobile (390×945): `ht-mobile-top-ko.png` · `ht-mobile-tracker-ko.png` · `ht-mobile-week-ko-sheet.png` · `ht-mobile-month-ko.png` · `ht-mobile-12week-ko.png` · `ht-mobile-resources-ko.png`
+  - Print: `ht-print-week-A4-ko.pdf/.png` · `ht-print-week-A4-en.pdf/.png` · `ht-print-month-A4-ko.pdf` + `-p1.png` · `ht-print-12week-A4-ko-navy.pdf/.png`
 
 ## Deploy
 
